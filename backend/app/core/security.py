@@ -1,7 +1,9 @@
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import hashlib
 import os
+import secrets
 
 import jwt
 from dotenv import load_dotenv
@@ -16,7 +18,9 @@ load_dotenv(BASE_DIR / ".env")
 # JWT ayarları
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 120
+
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+REFRESH_TOKEN_EXPIRE_DAYS = 7
 
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY is not configured in .env")
@@ -62,4 +66,21 @@ def decode_access_token(token: str) -> dict:
         token,
         SECRET_KEY,
         algorithms=[ALGORITHM]
+    )
+
+
+def create_refresh_token() -> str:
+    """Güvenli ve rastgele bir Refresh Token oluşturur."""
+    return secrets.token_urlsafe(64)
+
+
+def hash_refresh_token(token: str) -> str:
+    """Refresh Token değerini SHA-256 ile hash'ler."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def get_refresh_token_expiry() -> datetime:
+    """Refresh Token için 7 günlük son kullanma tarihi üretir."""
+    return datetime.now(timezone.utc) + timedelta(
+        days=REFRESH_TOKEN_EXPIRE_DAYS
     )
