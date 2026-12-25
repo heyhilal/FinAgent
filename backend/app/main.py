@@ -1,6 +1,11 @@
 
 from fastapi import FastAPI
 
+from app.api.auth import router as auth_router
+from app.api.categories import router as categories_router
+from app.api.transactions import router as transactions_router
+
+
 app = FastAPI(
     title="FinAgent API",
     description="AI-powered Personal Finance Management API",
@@ -21,3 +26,9 @@ def health_check():
     return {
         "status": "healthy"
     }
+
+
+# API router'larını uygulamaya bağla
+app.include_router(auth_router)
+app.include_router(categories_router)
+app.include_router(transactions_router)
