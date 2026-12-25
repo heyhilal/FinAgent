@@ -1,9 +1,9 @@
-
 from fastapi import FastAPI
 
 from app.api.auth import router as auth_router
 from app.api.categories import router as categories_router
 from app.api.transactions import router as transactions_router
+from app.api.budgets import router as budgets_router
 
 
 app = FastAPI(
@@ -32,3 +32,4 @@ def health_check():
 app.include_router(auth_router)
 app.include_router(categories_router)
 app.include_router(transactions_router)
+app.include_router(budgets_router)
